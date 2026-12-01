@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-commerce Sales Performance and Customer Buying Pattern Analysis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{--bg:#f1f5f7;--surface:#fff;--ink:#14202b;--mute:#566574;--line:#d3dde3;--teal:#0f766e;--amber:#c98a00;--plum:#6b3fa0;--tealsoft:#d5efeb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--surface:#162530;--ink:#e8eef2;--mute:#9db0bd;--line:#2a3d4a;--teal:#3cc3b5;--amber:#f0b429;--plum:#b592e8;--tealsoft:#17383a}}
+:root[data-theme="dark"]{--bg:#0f1a22;--surface:#162530;--ink:#e8eef2;--mute:#9db0bd;--line:#2a3d4a;--teal:#3cc3b5;--amber:#f0b429;--plum:#b592e8;--tealsoft:#17383a}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;line-height:1.1;margin:0}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav b{font-family:"Bricolage Grotesque",sans-serif}
+nav div{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}
+nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--ink)}
+.hero{padding:44px 0 28px;display:grid;grid-template-columns:1fr;gap:28px}
+@media(min-width:860px){.hero{grid-template-columns:1fr 1.1fr;align-items:center}}
+h1{font-size:clamp(34px,5.4vw,58px);font-weight:800;letter-spacing:-.02em}
+.lede{color:var(--mute);max-width:52ch;margin:16px 0 22px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:11px 18px;border-radius:8px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font:500 15px "IBM Plex Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.panel h3{font-size:18px;margin-bottom:4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.toggle{display:flex;gap:6px;margin:8px 0 6px;flex-wrap:wrap}
+.toggle button,.tabs button{font:500 14px "IBM Plex Sans",sans-serif;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.toggle button[aria-pressed="true"],.tabs button[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+:root[data-theme="dark"] .toggle button[aria-pressed="true"],:root[data-theme="dark"] .tabs button[aria-selected="true"]{color:#06201e}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:12px 14px}
+.kpi:nth-child(2){border-left-color:var(--amber)}.kpi:nth-child(3){border-left-color:var(--plum)}.kpi:nth-child(4){border-left-color:var(--ink)}
+.kpi b{display:block;font:700 26px "Bricolage Grotesque",sans-serif}
+.kpi span{color:var(--mute);font-size:14px}
+section{padding:46px 0 6px}
+section>.wrap>h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:8px}
+section>.wrap>p.intro{color:var(--mute);max-width:64ch;margin:0 0 20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.flow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));counter-reset:s}
+.flow .step{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;position:relative}
+.flow .step::before{counter-increment:s;content:counter(s);position:absolute;top:-10px;left:12px;background:var(--teal);color:#fff;border-radius:50%;width:22px;height:22px;font-size:12px;display:grid;place-items:center}
+.flow h3{font-size:16px;margin:4px 0}.flow p{margin:0;font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid var(--line);background:var(--surface);padding:5px 12px;border-radius:6px;font-size:14px}
+.svgwrap{overflow-x:auto}
+svg text{fill:var(--mute);font:12px "IBM Plex Sans",sans-serif}
+.sl{display:grid;grid-template-columns:110px 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.sl input{width:100%;accent-color:var(--teal)}
+.meter{height:16px;background:var(--line);border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;background:var(--teal);width:50%;transition:width .25s}
+.big{font:800 40px "Bricolage Grotesque",sans-serif}
+pre{background:#0f1a22;color:#d9e6ee;padding:14px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5;margin:0}
+ul.rec{padding-left:20px;margin:0}ul.rec li{margin:8px 0}
+footer{margin:50px 0 20px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><b>Sales &amp; Buyer Analysis</b><div><a href="#overview">Overview</a><a href="#explore">Explore</a><a href="#segments">Customers</a><a href="#model">Predict</a><a href="#actions">Actions</a></div></nav>
+
+<header class="hero" id="overview">
+<div>
+<h1>E-commerce Sales Performance and Customer Buying Pattern Analysis</h1>
+<p class="lede">What sells, who buys again, and when demand peaks. A Python project that turns raw order data into revenue trends, customer segments, and a repeat-purchase prediction.</p>
+<div class="btns"><a class="btn" href="#explore">Explore the findings</a><a class="btn alt" href="#model">Try the predictor</a></div>
+</div>
+<div class="panel">
+<h3>Monthly performance</h3>
+<p class="sub">Switch the metric to see how the trend changes.</p>
+<div class="toggle" id="heroToggle"></div>
+<div class="svgwrap"><div id="heroChart"></div></div>
+</div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+<p class="note">All numbers on this page are illustrative sample data. Replace them with the outputs from your own notebook.</p>
+
+<section id="goal"><div class="wrap" style="padding:0">
+<h2>Objective and scope</h2>
+<p class="intro">Understand sales trends and customer behavior, then recommend ways to lift sales and keep customers coming back.</p>
+<div class="grid">
+<div class="panel"><h3>Questions answered</h3><ul class="rec"><li>Total revenue and monthly trend</li><li>Best- and least-selling products</li><li>Sales by region, category, and segment</li><li>Average order value</li><li>Repeat versus one-time buyers</li><li>Peak order times and seasonal demand</li></ul></div>
+<div class="panel"><h3>Tools</h3><div class="chips"><span>Python</span><span>Pandas</span><span>NumPy</span><span>Matplotlib</span><span>Seaborn</span><span>Jupyter Notebook</span><span>scikit-learn (advanced)</span></div><p class="note">Dataset: a public e-commerce or retail sales dataset, such as Online Retail from the UCI repository or Olist from Kaggle.</p></div>
+</div></div></section>
+
+<section id="method"><div class="wrap" style="padding:0">
+<h2>How the analysis runs</h2>
+<p class="intro">Each stage feeds the next, from raw rows to a decision.</p>
+<div class="flow">
+<div class="step"><h3>Clean</h3><p>Drop duplicates, fix dates, remove cancelled or negative orders.</p></div>
+<div class="step"><h3>Explore</h3><p>Distributions, outliers, and revenue by month, region, and category.</p></div>
+<div class="step"><h3>Trend</h3><p>Seasonality, weekday and hour patterns, growth rates.</p></div>
+<div class="step"><h3>Segment</h3><p>RFM scoring groups customers by recency, frequency, and spend.</p></div>
+<div class="step"><h3>Predict</h3><p>A simple model estimates who will buy again.</p></div>
+<div class="step"><h3>Report</h3><p>Charts, insights, and recommendations.</p></div>
+</div></div></section>
+
+<section id="explore"><div class="wrap" style="padding:0">
+<h2>Explore the findings</h2>
+<p class="intro">Pick a view. Each one matches a question from the project scope.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="grid" id="tabBody"></div>
+</div></section>
+
+<section id="segments"><div class="wrap" style="padding:0">
+<h2>Customer buying patterns</h2>
+<p class="intro">Repeat buyers are a minority of customers but drive most of the revenue.</p>
+<div class="grid">
+<div class="panel"><h3>Repeat versus one-time buyers</h3><p class="sub">Share of customers and share of revenue.</p><div id="repeat"></div></div>
+<div class="panel"><h3>RFM segments</h3><p class="sub">Customers per segment.</p><div id="rfm"></div></div>
+</div></div></section>
+
+<section id="model"><div class="wrap" style="padding:0">
+<h2>Will this customer buy again?</h2>
+<p class="intro">The advanced part: a logistic regression trained on RFM features. Move the sliders to see how a customer’s profile changes the predicted probability.</p>
+<div class="grid">
+<div class="panel"><h3>Customer profile</h3>
+<div class="sl"><label for="rec">Days since last order</label><input id="rec" type="range" min="1" max="365" value="60"><output id="recO"></output></div>
+<div class="sl"><label for="frq">Orders so far</label><input id="frq" type="range" min="1" max="20" value="3"><output id="frqO"></output></div>
+<div class="sl"><label for="mon">Total spend</label><input id="mon" type="range" min="10" max="2000" step="10" value="300"><output id="monO"></output></div>
+<div class="big" id="prob"></div><div class="meter"><i id="bar"></i></div><p class="note" id="verdict"></p></div>
+<div class="panel"><h3>Model sketch</h3><pre>from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+
+X = rfm[["recency", "frequency", "monetary"]]
+y = rfm["bought_again"]
+X_tr, X_te, y_tr, y_te = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=42)
+
+model = LogisticRegression(max_iter=500).fit(X_tr, y_tr)
+print(model.score(X_te, y_te))</pre><p class="note">The slider uses fixed example weights, not a fitted model. Check accuracy, precision, and recall on your own test set.</p></div>
+</div></div></section>
+
+<section id="actions"><div class="wrap" style="padding:0">
+<h2>Recommendations</h2>
+<p class="intro">Sample conclusions that follow from the patterns above.</p>
+<div class="grid">
+<div class="panel"><h3>Grow sales</h3><ul class="rec"><li>Stock up and run campaigns ahead of the October to December peak.</li><li>Bundle slow-moving products with best sellers.</li><li>Invest in the strongest region and test offers in the weakest.</li></ul></div>
+<div class="panel"><h3>Keep customers</h3><ul class="rec"><li>Send a second-order discount within 30 days of the first purchase.</li><li>Win back “At risk” customers with a personal offer.</li><li>Give “Champions” early access to new products.</li></ul></div>
+</div></div></section>
+
+<footer>E-commerce Sales Performance and Customer Buying Pattern Analysis. Built with Python, Pandas, NumPy, Matplotlib, Seaborn, and Jupyter Notebook.</footer>
+</div>
+
+<script>
+(function(){
+var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var rev=[48,45,52,55,58,54,57,61,68,83,104,96];
+var ord=[610,580,660,700,735,690,720,770,850,1040,1290,1180];
+var aov=rev.map(function(r,i){return Math.round(r*1000/ord[i])});
+var css=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+
+function line(vals,labels,color,fmt){
+ var W=520,H=240,L=44,R=12,T=14,B=28,mx=Math.max.apply(null,vals)*1.1,mn=0;
+ var x=function(i){return L+i*(W-L-R)/(vals.length-1)},y=function(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))};
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Line chart by month">';
+ for(var g=0;g<=4;g++){var gv=mx*g/4,gy=y(gv);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+gy+'" y2="'+gy+'" stroke="'+css("--line")+'"/><text x="'+(L-6)+'" y="'+(gy+4)+'" text-anchor="end">'+fmt(gv)+'</text>'}
+ var p=vals.map(function(v,i){return x(i)+","+y(v)}).join(" ");
+ s+='<polygon points="'+L+","+y(0)+" "+p+" "+x(vals.length-1)+","+y(0)+'" fill="'+color+'" opacity=".12"/>';
+ s+='<polyline points="'+p+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round"/>';
+ vals.forEach(function(v,i){s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="'+color+'"><title>'+labels[i]+": "+fmt(v)+'</title></circle>';if(i%2==0||vals.length<8)s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+labels[i]+'</text>'});
+ return s+'</svg>'}
+
+function hbars(items,color,unit){
+ var mx=Math.max.apply(null,items.map(function(d){return d[1]})),s='';
+ items.forEach(function(d){s+='<div style="display:grid;grid-template-columns:120px 1fr 54px;gap:8px;align-items:center;margin:7px 0;font-size:14px"><span>'+esc(d[0])+'</span><span style="background:var(--line);height:14px;border-radius:7px;overflow:hidden"><i style="display:block;height:100%;width:'+(d[1]/mx*100)+'%;background:'+(d[2]||color)+'"></i></span><b style="font-weight:500;text-align:right">'+d[1]+(unit||"")+'</b></div>'});
+ return s}
+
+function vbars(vals,labels,color,hl){
+ var W=520,H=200,L=8,B=24,T=8,mx=Math.max.apply(null,vals),bw=(W-L*2)/vals.length,s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Bar chart">';
+ vals.forEach(function(v,i){var h=(H-B-T)*v/mx;s+='<rect x="'+(L+i*bw+2)+'" y="'+(H-B-h)+'" width="'+(bw-4)+'" height="'+h+'" rx="3" fill="'+(hl&&hl.indexOf(i)>-1?css("--amber"):color)+'"><title>'+labels[i]+": "+v+'</title></rect>';if(vals.length<=12||i%3==0)s+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+labels[i]+'</text>'});
+ return s+'</svg>'}
+
+function panel(t,sub,html){return '<div class="panel"><h3>'+t+'</h3><p class="sub">'+sub+'</p>'+html+'</div>'}
+
+/* KPIs */
+var total=rev.reduce(function(a,b){return a+b},0);
+var kp=[["$"+total+"K","Total revenue"],[ord.reduce(function(a,b){return a+b},0).toLocaleString(),"Orders"],["$"+Math.round(total*1000/ord.reduce(function(a,b){return a+b},0)),"Average order value"],["38%","Repeat customers"]];
+document.getElementById("kpis").innerHTML=kp.map(function(k){return '<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>'}).join("");
+
+/* Hero chart */
+var metrics={Revenue:{v:rev,c:"--teal",f:function(n){return "$"+Math.round(n)+"K"}},Orders:{v:ord,c:"--plum",f:function(n){return Math.round(n)}},"Avg order value":{v:aov,c:"--amber",f:function(n){return "$"+Math.round(n)}}};
+var cur="Revenue",ht=document.getElementById("heroToggle");
+function drawHero(){
+ ht.innerHTML=Object.keys(metrics).map(function(k){return '<button aria-pressed="'+(k==cur)+'" data-k="'+k+'">'+k+'</button>'}).join("");
+ var m=metrics[cur];document.getElementById("heroChart").innerHTML=line(m.v,M,css(m.c),m.f)}
+ht.addEventListener("click",function(e){var k=e.target.getAttribute("data-k");if(k){cur=k;drawHero()}});
+
+/* Tabs */
+var hours=[];for(var h=0;h<24;h++)hours.push(h);
+var hv=[12,8,5,4,4,7,18,34,52,66,74,78,81,76,70,68,72,80,92,98,86,64,38,22];
+var views={
+ "Sales":function(){return panel("Revenue by month","Peaks in October to December.",vbars(rev,M,css("--teal"),[9,10,11]))+panel("Sales by region","Revenue in $K.",hbars([["South",312],["West",268],["North",231],["East",189],["Central",96]],css("--teal"),"K"))},
+ "Products":function(){return panel("Best sellers","Units sold.",hbars([["Wireless earbuds",4120],["Phone case",3680],["USB-C cable",3310],["Water bottle",2740],["Desk lamp",2155]],css("--teal")))+panel("Least sellers","Units sold. Candidates for bundling or removal.",hbars([["Yoga strap",92],["Wall clock",118],["Lens cloth",141],["Keychain",166],["Gift wrap",203]],css("--amber")))},
+ "Category":function(){return panel("Revenue by category","Share of total revenue.",hbars([["Electronics",41,css("--teal")],["Home",24,css("--plum")],["Fashion",19,css("--amber")],["Beauty",9,css("--ink")],["Other",7,css("--mute")]],"","%"))+panel("Average order value by segment","Dollars per order.",hbars([["Champions",142],["Loyal",96],["New",58],["At risk",47]],css("--plum")))},
+ "Timing":function(){return panel("Orders by hour of day","Evening peak around 7 to 9 pm.",vbars(hv,hours.map(function(h){return h+""}),css("--plum"),[18,19,20]))+panel("Orders by weekday","Relative demand.",hbars([["Mon",71],["Tue",68],["Wed",66],["Thu",72],["Fri",79],["Sat",93],["Sun",100]],css("--teal")))}
+};
+var names=Object.keys(views),tab=names[0],tb=document.getElementById("tabs"),body=document.getElementById("tabBody");
+function drawTabs(){
+ tb.innerHTML=names.map(function(n){return '<button role="tab" aria-selected="'+(n==tab)+'" data-n="'+n+'">'+n+'</button>'}).join("");
+ body.innerHTML=views[tab]()}
+tb.addEventListener("click",function(e){var n=e.target.getAttribute("data-n");if(n){tab=n;drawTabs()}});
+
+/* Customers */
+function drawCust(){
+ document.getElementById("repeat").innerHTML=hbars([["Customers: repeat",38,css("--teal")],["Customers: one-time",62,css("--line")],["Revenue: repeat",71,css("--teal")],["Revenue: one-time",29,css("--line")]],"","%");
+ document.getElementById("rfm").innerHTML=hbars([["Champions",420,css("--teal")],["Loyal",910,css("--plum")],["New",1240,css("--amber")],["At risk",780,css("--ink")],["Lost",1130,css("--mute")]],"")}
+
+/* Predictor */
+function pred(){
+ var r=+document.getElementById("rec").value,f=+document.getElementById("frq").value,m=+document.getElementById("mon").value;
+ document.getElementById("recO").textContent=r+"d";document.getElementById("frqO").textContent=f;document.getElementById("monO").textContent="$"+m;
+ var z=-0.4-0.017*r+0.45*f+0.0009*m,p=1/(1+Math.exp(-z)),pc=Math.round(p*100);
+ document.getElementById("prob").textContent=pc+"%";document.getElementById("bar").style.width=pc+"%";
+ document.getElementById("verdict").textContent=pc>=65?"Likely to buy again. Reward loyalty with early access.":pc>=35?"Uncertain. A timely reminder or small offer could tip this customer.":"Unlikely to return. Try a win-back offer before they lapse."}
+["rec","frq","mon"].forEach(function(id){document.getElementById(id).addEventListener("input",pred)});
+
+function all(){drawHero();drawTabs();drawCust();pred()}
+all();
+if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",all);
+})();
+</script>
+</body>
+</html>
